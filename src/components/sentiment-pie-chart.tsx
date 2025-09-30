@@ -59,9 +59,6 @@ export function SentimentPieChart({ comments }: { comments: ProcessedComment[] }
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full aspect-square relative">
        {!hasData && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="text-sm text-muted-foreground">
-              Generate AI insights to see sentiment distribution.
-            </p>
           </div>
         )}
       <PieChart>
