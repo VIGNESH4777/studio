@@ -10,50 +10,57 @@ export const dynamic = 'force-dynamic';
 // Helper to add a delay
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export default async function Home() {
-  const processedCommentsPromises = stakeholderComments.map(async (comment) => {
-    const maxRetries = 1;
-    let attempt = 0;
-    
-    while (attempt <= maxRetries) {
-      try {
-        const [sentimentResult, summaryResult] = await Promise.all([
-          analyzeCommentSentiment({ comment: comment.comment }),
-          summarizeStakeholderComment({ comment: comment.comment }),
-        ]);
+async function processComment(comment: (typeof stakeholderComments)[0]): Promise<ProcessedComment> {
+  const maxRetries = 1;
+  let attempt = 0;
+  
+  while (attempt <= maxRetries) {
+    try {
+      const [sentimentResult, summaryResult] = await Promise.all([
+        analyzeCommentSentiment({ comment: comment.comment }),
+        summarizeStakeholderComment({ comment: comment.comment }),
+      ]);
 
+      return {
+        ...comment,
+        sentiment: sentimentResult.sentiment,
+        sentimentConfidence: sentimentResult.confidence,
+        summary: summaryResult.summary,
+      };
+    } catch (error) {
+      attempt++;
+      console.error(`Attempt ${attempt}: Failed to process comment ID ${comment.id}:`, error);
+      if (attempt > maxRetries) {
+        // If all retries fail, return the original comment with default/error values
         return {
           ...comment,
-          sentiment: sentimentResult.sentiment,
-          sentimentConfidence: sentimentResult.confidence,
-          summary: summaryResult.summary,
+          summary: "Could not generate summary.",
+          sentiment: 'neutral' as const,
+          sentimentConfidence: 0,
         };
-      } catch (error) {
-        attempt++;
-        console.error(`Attempt ${attempt}: Failed to process comment ID ${comment.id}:`, error);
-        if (attempt > maxRetries) {
-          // If all retries fail, return the original comment with default/error values
-          return {
-            ...comment,
-            summary: "Could not generate summary.",
-            sentiment: 'neutral' as const,
-            sentimentConfidence: 0,
-          };
-        }
-        // Wait before retrying
-        await delay(1000); 
       }
+      // Wait before retrying, with a longer delay for the second attempt
+      await delay(attempt * 2000); 
     }
-    // This should not be reached, but as a fallback:
-    return {
-      ...comment,
-      summary: "Could not generate summary.",
-      sentiment: 'neutral' as const,
-      sentimentConfidence: 0,
-    };
-  });
+  }
+  // This should not be reached, but as a fallback:
+  return {
+    ...comment,
+    summary: "Could not generate summary.",
+    sentiment: 'neutral' as const,
+    sentimentConfidence: 0,
+  };
+}
 
-  const processedComments: ProcessedComment[] = await Promise.all(processedCommentsPromises);
+
+export default async function Home() {
+  const processedComments: ProcessedComment[] = [];
+  for (const comment of stakeholderComments) {
+    const processed = await processComment(comment);
+    processedComments.push(processed);
+    // Add a small delay between processing each comment to be safe
+    await delay(500);
+  }
 
   const allCommentsText = processedComments
     .map(c => c.comment)
@@ -62,7 +69,7 @@ export default async function Home() {
   let keywords: string[] = [];
   if (allCommentsText) {
     try {
-      const keywordsResult = await extractKeywordsFromComments({ comments: allCommentsTensext });
+      const keywordsResult = await extractKeywordsFromComments({ comments: allCommentsText });
       keywords = keywordsResult.keywords;
     } catch (error) {
       console.error('Failed to extract keywords:', error);
