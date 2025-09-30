@@ -16,10 +16,10 @@ async function processComment(comment: (typeof stakeholderComments)[0]): Promise
   
   while (attempt <= maxRetries) {
     try {
-      const [sentimentResult, summaryResult] = await Promise.all([
-        analyzeCommentSentiment({ comment: comment.comment }),
-        summarizeStakeholderComment({ comment: comment.comment }),
-      ]);
+      // Run sequentially to avoid rate limiting on free tier
+      const sentimentResult = await analyzeCommentSentiment({ comment: comment.comment });
+      await delay(2000); // Add delay between individual AI calls
+      const summaryResult = await summarizeStakeholderComment({ comment: comment.comment });
 
       return {
         ...comment,
@@ -40,7 +40,7 @@ async function processComment(comment: (typeof stakeholderComments)[0]): Promise
         };
       }
       // Wait before retrying, with a longer delay for the second attempt
-      await delay(attempt * 2000); 
+      await delay(attempt * 4000); 
     }
   }
   // This should not be reached, but as a fallback:
@@ -58,8 +58,8 @@ export default async function Home() {
   for (const comment of stakeholderComments) {
     const processed = await processComment(comment);
     processedComments.push(processed);
-    // Add a small delay between processing each comment to be safe
-    await delay(500);
+    // Add a longer delay between processing each comment to be safe
+    await delay(3000);
   }
 
   const allCommentsText = processedComments
