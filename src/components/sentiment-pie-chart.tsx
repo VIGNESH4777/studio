@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Pie, PieChart, Cell } from "recharts"
+import { Pie, PieChart, Cell, Label, LabelList } from "recharts"
 
 import {
   ChartConfig,
@@ -63,7 +63,7 @@ export function SentimentPieChart({ comments }: { comments: ProcessedComment[] }
         )}
       <PieChart>
         <ChartTooltip
-          cursor={false}
+          cursor={true}
           content={<ChartTooltipContent hideLabel={!hasData} hideIndicator={!hasData} />}
         />
         <Pie
@@ -71,18 +71,33 @@ export function SentimentPieChart({ comments }: { comments: ProcessedComment[] }
           dataKey="count"
           nameKey="name"
           innerRadius={60}
-          strokeWidth={hasData ? 5 : 0}
+          strokeWidth={hasData ? 2 : 0}
           outerRadius={hasData ? 90 : 100}
+          paddingAngle={hasData ? 2 : 0}
         >
+          {hasData && (
+            <LabelList
+                dataKey="count"
+                className="fill-background dark:fill-foreground"
+                stroke="none"
+                fontSize={12}
+                formatter={(value: number) => {
+                    if (!totalComments) return ''
+                    const percentage = (value / totalComments) * 100
+                    return percentage > 5 ? `${Math.round(percentage)}%` : ''
+                }}
+            />
+          )}
           {chartData.map((entry) => (
              <Cell key={entry.name} fill={entry.fill} className={cn(
-                !hasData && "opacity-20"
+                "transition-opacity",
+                !hasData ? "opacity-20" : "hover:opacity-80"
              )} />
           ))}
         </Pie>
         {hasData && (
             <ChartLegend
-            content={<ChartLegendContent nameKey="name" />}
+            content={<ChartLegendContent nameKey="name" className="data-[align=center]:justify-center" />}
             className="-mt-4"
             />
         )}
