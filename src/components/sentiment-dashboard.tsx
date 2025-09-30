@@ -6,7 +6,7 @@ import type { ProcessedComment, Sentiment, StakeholderType, StakeholderComment }
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { SentimentPieChart } from '@/components/sentiment-pie-chart';
+import { SentimentBarChart } from '@/components/sentiment-bar-chart';
 import { WordCloud } from '@/components/word-cloud';
 import { CommentCard } from '@/components/comment-card';
 import { processAllComments } from '@/app/actions';
@@ -36,7 +36,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
   
   const handleProcessComments = async () => {
     setIsProcessing(true);
-    setComments(initialComments); // Show initial comments with loading state
+    setComments(initialComments); 
     setHasProcessed(false);
     try {
       const { processedComments, keywords: newKeywords } = await processAllComments();
@@ -159,12 +159,10 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                 <CardDescription>Overall feedback sentiment</CardDescription>
               </CardHeader>
               <CardContent>
-                {(isProcessing || hasProcessed) ? (
-                  <SentimentPieChart comments={processedCommentsForChart} />
+                {isProcessing && !hasProcessed ? (
+                  <Skeleton className="h-[250px] w-full" />
                 ) : (
-                  <div className="flex items-center justify-center h-full min-h-[250px] text-muted-foreground">
-                    <p>Click the button to generate AI insights.</p>
-                  </div>
+                  <SentimentBarChart comments={processedCommentsForChart} />
                 )}
               </CardContent>
             </Card>
@@ -174,12 +172,10 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                  <CardDescription>Trending topics in comments</CardDescription>
               </CardHeader>
               <CardContent>
-                {(isProcessing || hasProcessed) ? (
-                  <WordCloud keywords={keywords} />
+                {isProcessing && !hasProcessed ? (
+                  <Skeleton className="h-[250px] w-full" />
                 ) : (
-                  <div className="flex items-center justify-center h-full min-h-[250px] text-muted-foreground">
-                    <p>Click the button to generate AI insights.</p>
-                  </div>
+                  <WordCloud keywords={keywords} />
                 )}
               </CardContent>
             </Card>
