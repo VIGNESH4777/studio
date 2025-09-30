@@ -65,7 +65,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
   
   React.useEffect(() => {
     handleProcessComments();
-  }, [initialComments]);
+  }, []);
 
   React.useEffect(() => {
     let newFilteredComments = comments;
@@ -159,7 +159,13 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                 <CardDescription>Overall feedback sentiment</CardDescription>
               </CardHeader>
               <CardContent>
-                <SentimentPieChart comments={processedCommentsForChart} />
+                {(isProcessing || hasProcessed) ? (
+                  <SentimentPieChart comments={processedCommentsForChart} />
+                ) : (
+                  <div className="flex items-center justify-center h-full min-h-[250px] text-muted-foreground">
+                    <p>Click the button to generate AI insights.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
             <Card className="lg:col-span-3">
@@ -168,7 +174,13 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                  <CardDescription>Trending topics in comments</CardDescription>
               </CardHeader>
               <CardContent>
-                <WordCloud keywords={keywords} />
+                {(isProcessing || hasProcessed) ? (
+                  <WordCloud keywords={keywords} />
+                ) : (
+                  <div className="flex items-center justify-center h-full min-h-[250px] text-muted-foreground">
+                    <p>Click the button to generate AI insights.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </section>
