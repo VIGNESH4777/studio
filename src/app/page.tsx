@@ -39,8 +39,8 @@ async function processComment(comment: (typeof stakeholderComments)[0]): Promise
           sentimentConfidence: 0,
         };
       }
-      // Wait before retrying, with a longer delay for the second attempt
-      await delay(attempt * 4000); 
+      // Wait before retrying
+      await delay(4000); 
     }
   }
   // This should not be reached, but as a fallback:
@@ -59,7 +59,7 @@ export default async function Home() {
     const processed = await processComment(comment);
     processedComments.push(processed);
     // Add a longer delay between processing each comment to be safe
-    await delay(3000);
+    await delay(5000);
   }
 
   const allCommentsText = processedComments
