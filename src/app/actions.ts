@@ -16,9 +16,10 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
   while (attempt <= maxRetries) {
     try {
       // Run sequentially to avoid rate limiting on free tier
-      const sentimentResult = await analyzeCommentSentiment({ comment: comment.comment });
-      await delay(2000); // Add delay between individual AI calls
-      const summaryResult = await summarizeStakeholderComment({ comment: comment.comment });
+      const [sentimentResult, summaryResult] = await Promise.all([
+        analyzeCommentSentiment({ comment: comment.comment }),
+        summarizeStakeholderComment({ comment: comment.comment })
+      ]);
 
       return {
         ...comment,
@@ -39,7 +40,7 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
         };
       }
       // Wait before retrying
-      await delay(5000 * attempt); // Exponential backoff
+      await delay(3000 * attempt); // Exponential backoff
     }
   }
   // This should not be reached, but as a fallback:
@@ -52,13 +53,14 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
 }
 
 export async function processAllComments() {
-  const processedComments: ProcessedComment[] = [];
-  for (const comment of stakeholderComments) {
-    const processed = await processComment(comment);
-    processedComments.push(processed);
-    // Add a longer delay between processing each comment to be safe
-    await delay(5000);
-  }
+  // Process all comments in parallel with a delay between each to avoid rate limits
+  const commentPromises = stakeholderComments.map((comment, index) => 
+    new Promise<ProcessedComment>(resolve => 
+      setTimeout(() => resolve(processComment(comment)), index * 2000)
+    )
+  );
+
+  const processedComments = await Promise.all(commentPromises);
 
   const allCommentsText = processedComments
     .map(c => c.comment)
@@ -71,7 +73,7 @@ export async function processAllComments() {
       keywords = keywordsResult.keywords;
     } catch (error) {
       console.error('Failed to extract keywords:', error);
-      keywords = [];
+      keywords = []; // Ensure keywords is an empty array on error
     }
   }
 
