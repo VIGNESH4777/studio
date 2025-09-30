@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { MessageSquareQuote, Search, BrainCircuit } from 'lucide-react';
+import { MessageSquareQuote, Search } from 'lucide-react';
 import type { ProcessedComment, Sentiment, StakeholderType, StakeholderComment } from '@/app/lib/types';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,7 +11,6 @@ import { WordCloud } from '@/components/word-cloud';
 import { CommentCard } from '@/components/comment-card';
 import { processAllComments } from '@/app/actions';
 import { Skeleton } from './ui/skeleton';
-import { Button } from './ui/button';
 
 // Check if a comment has been processed
 function isProcessedComment(comment: StakeholderComment | ProcessedComment): comment is ProcessedComment {
@@ -21,9 +20,8 @@ function isProcessedComment(comment: StakeholderComment | ProcessedComment): com
 export function SentimentDashboard({ initialComments }: { initialComments: StakeholderComment[] }) {
   const [comments, setComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
   const [keywords, setKeywords] = React.useState<{ text: string; value: number }[]>([]);
-  const [isProcessing, setIsProcessing] = React.useState(false);
+  const [isProcessing, setIsProcessing] = React.useState(true);
   const [hasProcessed, setHasProcessed] = React.useState(false);
-
   const [filteredComments, setFilteredComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
 
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -36,7 +34,6 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
   
   const handleProcessComments = async () => {
     setIsProcessing(true);
-    setComments(initialComments); 
     setHasProcessed(false);
     try {
       const { processedComments, keywords: newKeywords } = await processAllComments();
@@ -159,7 +156,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                 <CardDescription>Overall feedback sentiment</CardDescription>
               </CardHeader>
               <CardContent>
-                {isProcessing && !hasProcessed ? (
+                {isProcessing || !hasProcessed ? (
                   <Skeleton className="h-[250px] w-full" />
                 ) : (
                   <SentimentBarChart comments={processedCommentsForChart} />
@@ -172,7 +169,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                  <CardDescription>Trending topics in comments</CardDescription>
               </CardHeader>
               <CardContent>
-                {isProcessing && !hasProcessed ? (
+                {isProcessing || !hasProcessed ? (
                   <Skeleton className="h-[250px] w-full" />
                 ) : (
                   <WordCloud keywords={keywords} />
