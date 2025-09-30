@@ -32,7 +32,13 @@ const prompt = ai.definePrompt({
   name: 'analyzeCommentSentimentPrompt',
   input: {schema: AnalyzeCommentSentimentInputSchema},
   output: {schema: AnalyzeCommentSentimentOutputSchema},
-  prompt: `Determine the sentiment of the following stakeholder comment. The sentiment should be one of the following: positive, negative, neutral, or suggestive. Also provide a confidence score between 0 and 1 for your sentiment analysis.
+  prompt: `Analyze the sentiment of the following stakeholder comment and classify it as one of the following four options: 'positive', 'negative', 'neutral', or 'suggestive'.
+- 'positive': The comment expresses clear approval, happiness, or support.
+- 'negative': The comment expresses clear disapproval, anger, or opposition.
+- 'neutral': The comment is purely informational, expresses no strong opinion, or is indifferent.
+- 'suggestive': The comment offers a recommendation, idea, or a potential improvement.
+
+Also provide a confidence score (from 0 to 1) for your analysis.
 
 Comment: {{{comment}}}
 
