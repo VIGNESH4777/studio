@@ -43,4 +43,28 @@ export const stakeholderComments: StakeholderComment[] = [
     comment: 'The focus on transparency is commendable. We support the initiative to make beneficial ownership data public. This will enhance corporate accountability.',
     submittedAt: new Date('2023-10-30T18:00:00Z'),
   },
+  {
+    id: 'comment-8',
+    stakeholder: { name: 'Sanjay Verma', type: 'Citizen' },
+    comment: 'I am happy to see the government taking steps towards digital transformation. The new portal is much more user-friendly than the old one. Great job!',
+    submittedAt: new Date('2023-11-01T11:00:00Z'),
+  },
+  {
+    id: 'comment-9',
+    stakeholder: { name: 'Green Initiatives NGO', type: 'Association' },
+    comment: 'While the environmental impact assessment is a good step, the reporting framework is weak and lacks specifics on carbon footprint calculation. We suggest adopting the ISO 14064-1 standard for more accurate and verifiable reporting.',
+    submittedAt: new Date('2023-11-02T15:00:00Z'),
+  },
+  {
+    id: 'comment-10',
+    stakeholder: { name: 'Innovate Startups LLC', type: 'Company' },
+    comment: 'The proposed tax holiday for new ventures is a game-changer. However, the eligibility criteria are too restrictive. We propose expanding the definition of a "startup" to include businesses up to five years old, not just three.',
+    submittedAt: new Date('2023-11-03T09:00:00Z'),
+  },
+  {
+    id: 'comment-11',
+    stakeholder: { name: 'Dr. Meera Singh', type: 'Professional' },
+    comment: 'The revised guidelines for clinical trials are deeply flawed. They compromise patient safety by fast-tracking approvals without sufficient long-term data. This is a dangerous precedent.',
+    submittedAt: new Date('2023-11-04T13:45:00Z'),
+  },
 ];
