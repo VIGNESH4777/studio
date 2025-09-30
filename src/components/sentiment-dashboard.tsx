@@ -1,23 +1,29 @@
 'use client';
 
 import * as React from 'react';
-import { MessageSquareQuote, Search, SlidersHorizontal, BarChart } from 'lucide-react';
-import type { ProcessedComment, Sentiment, StakeholderType } from '@/app/lib/types';
+import { MessageSquareQuote, Search, Sparkles } from 'lucide-react';
+import type { ProcessedComment, Sentiment, StakeholderType, StakeholderComment } from '@/app/lib/types';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { SentimentPieChart } from '@/components/sentiment-pie-chart';
 import { WordCloud } from '@/components/word-cloud';
 import { CommentCard } from '@/components/comment-card';
+import { Button } from '@/components/ui/button';
+import { processAllComments } from '@/app/actions';
 
-type Keyword = {
-  text: string;
-  value: number;
-};
+// Check if a comment has been processed
+function isProcessedComment(comment: StakeholderComment | ProcessedComment): comment is ProcessedComment {
+  return 'sentiment' in comment;
+}
 
-export function SentimentDashboard({ initialComments, keywords: initialKeywords }: { initialComments: ProcessedComment[], keywords: string[] }) {
-  const [comments, setComments] = React.useState<ProcessedComment[]>(initialComments);
-  const [filteredComments, setFilteredComments] = React.useState<ProcessedComment[]>(initialComments);
+export function SentimentDashboard({ initialComments }: { initialComments: StakeholderComment[] }) {
+  const [comments, setComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
+  const [keywords, setKeywords] = React.useState<{ text: string; value: number }[]>([]);
+  const [isProcessing, setIsProcessing] = React.useState(false);
+  const [hasProcessed, setHasProcessed] = React.useState(false);
+
+  const [filteredComments, setFilteredComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
 
   const [searchTerm, setSearchTerm] = React.useState('');
   const [sentimentFilter, setSentimentFilter] = React.useState<Sentiment | 'all'>('all');
@@ -27,23 +33,38 @@ export function SentimentDashboard({ initialComments, keywords: initialKeywords 
     [...new Set(initialComments.map(c => c.stakeholder.type))]
   , [initialComments]);
 
-  const keywords = React.useMemo(() => {
-    const frequencyMap: Record<string, number> = {};
-    for (const keyword of initialKeywords) {
-      const lowerKeyword = keyword.toLowerCase();
-      frequencyMap[lowerKeyword] = (frequencyMap[lowerKeyword] || 0) + 1;
+  const handleGenerateClick = async () => {
+    setIsProcessing(true);
+    try {
+      const { processedComments, keywords: newKeywords } = await processAllComments();
+      setComments(processedComments);
+      
+      const frequencyMap: Record<string, number> = {};
+      for (const keyword of newKeywords) {
+        const lowerKeyword = keyword.toLowerCase();
+        frequencyMap[lowerKeyword] = (frequencyMap[lowerKeyword] || 0) + 1;
+      }
+      const keywordData = Object.entries(frequencyMap)
+        .map(([text, value]) => ({ text, value }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 50);
+
+      setKeywords(keywordData);
+      setHasProcessed(true);
+    } catch (error) {
+      console.error("Failed to process comments:", error);
+      // You could show a toast notification here
+    } finally {
+      setIsProcessing(false);
     }
-    return Object.entries(frequencyMap)
-      .map(([text, value]) => ({ text, value }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 50); // Limit to top 50 keywords
-  }, [initialKeywords]);
+  };
+
 
   React.useEffect(() => {
     let newFilteredComments = comments;
 
     if (sentimentFilter !== 'all') {
-      newFilteredComments = newFilteredComments.filter(c => c.sentiment === sentimentFilter);
+      newFilteredComments = newFilteredComments.filter(c => isProcessedComment(c) && c.sentiment === sentimentFilter);
     }
 
     if (stakeholderFilter !== 'all') {
@@ -59,14 +80,33 @@ export function SentimentDashboard({ initialComments, keywords: initialKeywords 
     
     setFilteredComments(newFilteredComments);
   }, [searchTerm, sentimentFilter, stakeholderFilter, comments]);
+  
+  const processedCommentsForChart = React.useMemo(() => 
+    comments.filter(isProcessedComment)
+  , [comments]);
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex items-center h-16 px-4 md:px-8 border-b bg-background/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 md:px-8 border-b bg-background/80 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <BarChart className="h-7 w-7 text-primary" />
+          <Sparkles className="h-7 w-7 text-primary" />
           <h1 className="text-xl font-bold tracking-tight">Sentiment Insights</h1>
         </div>
+        {!hasProcessed && (
+          <Button onClick={handleGenerateClick} disabled={isProcessing}>
+            {isProcessing ? (
+              <>
+                <Sparkles className="mr-2 h-4 w-4 animate-spin" />
+                Processing...
+              </>
+            ) : (
+              <>
+                <Sparkles className="mr-2 h-4 w-4" />
+                Generate AI Insights
+              </>
+            )}
+          </Button>
+        )}
       </header>
       
       <main className="flex-1 p-4 md:p-6 lg:p-8">
@@ -84,7 +124,7 @@ export function SentimentDashboard({ initialComments, keywords: initialKeywords 
                 />
               </div>
               <div className="grid grid-cols-2 gap-4 md:col-span-2">
-                <Select value={sentimentFilter} onValueChange={(value) => setSentimentFilter(value as any)}>
+                <Select value={sentimentFilter} onValueChange={(value) => setSentimentFilter(value as any)} disabled={!hasProcessed}>
                   <SelectTrigger>
                     <SelectValue placeholder="Filter by Sentiment" />
                   </SelectTrigger>
@@ -118,7 +158,7 @@ export function SentimentDashboard({ initialComments, keywords: initialKeywords 
                 <CardDescription>Overall feedback sentiment</CardDescription>
               </CardHeader>
               <CardContent>
-                <SentimentPieChart comments={comments} />
+                <SentimentPieChart comments={processedCommentsForChart} />
               </CardContent>
             </Card>
             <Card className="lg:col-span-3">
