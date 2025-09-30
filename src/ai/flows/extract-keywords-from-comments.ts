@@ -36,7 +36,7 @@ const prompt = ai.definePrompt({
   name: 'extractKeywordsFromCommentsPrompt',
   input: {schema: ExtractKeywordsFromCommentsInputSchema},
   output: {schema: ExtractKeywordsFromCommentsOutputSchema},
-  prompt: `You are an expert in natural language processing. Your task is to extract the most relevant keywords from the following stakeholder comments. The keywords should reflect the main topics and concerns expressed in the comments. Return the keywords as a list of strings.
+  prompt: `You are an expert in natural language processing. Your task is to extract the most relevant keywords and themes from the following stakeholder comments. Identify nouns, noun phrases, and concepts that represent the main topics, concerns, and suggestions. Return a comprehensive list of at least 20-30 keywords.
 
 Comments:
 {{comments}}`,
