@@ -11,6 +11,7 @@ import { WordCloud } from '@/components/word-cloud';
 import { CommentCard } from '@/components/comment-card';
 import { Button } from '@/components/ui/button';
 import { processAllComments } from '@/app/actions';
+import { Skeleton } from './ui/skeleton';
 
 // Check if a comment has been processed
 function isProcessedComment(comment: StakeholderComment | ProcessedComment): comment is ProcessedComment {
@@ -20,7 +21,7 @@ function isProcessedComment(comment: StakeholderComment | ProcessedComment): com
 export function SentimentDashboard({ initialComments }: { initialComments: StakeholderComment[] }) {
   const [comments, setComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
   const [keywords, setKeywords] = React.useState<{ text: string; value: number }[]>([]);
-  const [isProcessing, setIsProcessing] = React.useState(false);
+  const [isProcessing, setIsProcessing] = React.useState(true);
   const [hasProcessed, setHasProcessed] = React.useState(false);
 
   const [filteredComments, setFilteredComments] = React.useState<(StakeholderComment | ProcessedComment)[]>(initialComments);
@@ -32,32 +33,35 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
   const stakeholderTypes = React.useMemo(() => 
     [...new Set(initialComments.map(c => c.stakeholder.type))]
   , [initialComments]);
+  
+  React.useEffect(() => {
+    const runProcess = async () => {
+      setIsProcessing(true);
+      try {
+        const { processedComments, keywords: newKeywords } = await processAllComments();
+        setComments(processedComments);
+        
+        const frequencyMap: Record<string, number> = {};
+        newKeywords.forEach(keyword => {
+          const lowerKeyword = keyword.toLowerCase();
+          frequencyMap[lowerKeyword] = (frequencyMap[lowerKeyword] || 0) + 1;
+        });
+        const keywordData = Object.entries(frequencyMap)
+          .map(([text, value]) => ({ text, value }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 50);
 
-  const handleGenerateClick = async () => {
-    setIsProcessing(true);
-    try {
-      const { processedComments, keywords: newKeywords } = await processAllComments();
-      setComments(processedComments);
-      
-      const frequencyMap: Record<string, number> = {};
-      newKeywords.forEach(keyword => {
-        const lowerKeyword = keyword.toLowerCase();
-        frequencyMap[lowerKeyword] = (frequencyMap[lowerKeyword] || 0) + 1;
-      });
-      const keywordData = Object.entries(frequencyMap)
-        .map(([text, value]) => ({ text, value }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 50);
-
-      setKeywords(keywordData);
-      setHasProcessed(true);
-    } catch (error) {
-      console.error("Failed to process comments:", error);
-      // You could show a toast notification here
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+        setKeywords(keywordData);
+        setHasProcessed(true);
+      } catch (error) {
+        console.error("Failed to process comments:", error);
+        // You could show a toast notification here
+      } finally {
+        setIsProcessing(false);
+      }
+    };
+    runProcess();
+  }, []);
 
 
   React.useEffect(() => {
@@ -85,6 +89,8 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
     comments.filter(isProcessedComment)
   , [comments]);
 
+  const commentsToShow = hasProcessed ? filteredComments : initialComments;
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 md:px-8 border-b bg-background/80 backdrop-blur-sm">
@@ -92,21 +98,6 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
           <Sparkles className="h-7 w-7 text-primary" />
           <h1 className="text-xl font-bold tracking-tight">Sentiment Insights</h1>
         </div>
-        {!hasProcessed && (
-          <Button onClick={handleGenerateClick} disabled={isProcessing}>
-            {isProcessing ? (
-              <>
-                <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
-              </>
-            ) : (
-              <>
-                <Sparkles className="mr-2 h-4 w-4" />
-                Generate AI Insights
-              </>
-            )}
-          </Button>
-        )}
       </header>
       
       <main className="flex-1 p-4 md:p-6 lg:p-8">
@@ -136,7 +127,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
                     <SelectItem value="suggestive">Suggestive</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={stakeholderFilter} onValueChange={(value) => setStakeholderFilter(value as any)}>
+                <Select value={stakeholderFilter} onValuechange={(value) => setStakeholderFilter(value as any)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Filter by Stakeholder" />
                   </SelectTrigger>
@@ -176,12 +167,32 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
             <div className="flex items-center gap-3 mb-4">
               <MessageSquareQuote className="h-6 w-6" />
               <h2 className="text-2xl font-bold">
-                Comments ({filteredComments.length})
+                Comments ({commentsToShow.length})
               </h2>
             </div>
             <div className="space-y-4">
-              {filteredComments.length > 0 ? (
-                filteredComments.map(comment => <CommentCard key={comment.id} comment={comment} />)
+              {isProcessing && !hasProcessed ? (
+                Array.from({ length: initialComments.length }).map((_, i) => (
+                  <Card key={i}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                          <Skeleton className="h-10 w-10 rounded-full" />
+                          <div className='space-y-2'>
+                            <Skeleton className="h-4 w-48" />
+                            <Skeleton className="h-4 w-24" />
+                          </div>
+                        </div>
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                       <Skeleton className="h-5 w-full rounded-md" />
+                    </CardContent>
+                  </Card>
+                ))
+              ) : commentsToShow.length > 0 ? (
+                commentsToShow.map(comment => <CommentCard key={comment.id} comment={comment} />)
               ) : (
                 <div className="text-center py-16 border-2 border-dashed rounded-lg">
                   <p className="text-muted-foreground">No comments match the current filters.</p>
