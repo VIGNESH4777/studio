@@ -10,7 +10,7 @@ import type { ProcessedComment, StakeholderComment } from '@/app/lib/types';
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function processComment(comment: StakeholderComment): Promise<ProcessedComment> {
-  const maxRetries = 1;
+  const maxRetries = 2;
   let attempt = 0;
   
   while (attempt <= maxRetries) {
@@ -39,7 +39,7 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
         };
       }
       // Wait before retrying
-      await delay(4000); 
+      await delay(5000 * attempt); // Exponential backoff
     }
   }
   // This should not be reached, but as a fallback:

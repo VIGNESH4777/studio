@@ -40,10 +40,10 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
       setComments(processedComments);
       
       const frequencyMap: Record<string, number> = {};
-      for (const keyword of newKeywords) {
+      newKeywords.forEach(keyword => {
         const lowerKeyword = keyword.toLowerCase();
         frequencyMap[lowerKeyword] = (frequencyMap[lowerKeyword] || 0) + 1;
-      }
+      });
       const keywordData = Object.entries(frequencyMap)
         .map(([text, value]) => ({ text, value }))
         .sort((a, b) => b.value - a.value)
