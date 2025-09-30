@@ -67,4 +67,52 @@ export const stakeholderComments: StakeholderComment[] = [
     comment: 'The revised guidelines for clinical trials are deeply flawed. They compromise patient safety by fast-tracking approvals without sufficient long-term data. This is a dangerous precedent.',
     submittedAt: new Date('2023-11-04T13:45:00Z'),
   },
+  {
+    id: 'comment-12',
+    stakeholder: { name: 'Future Forward Bank', type: 'Company' },
+    comment: 'The digital KYC proposal is fantastic. It will reduce paperwork and make onboarding new customers much faster. We fully support this.',
+    submittedAt: new Date('2023-11-05T10:15:00Z'),
+  },
+  {
+    id: 'comment-13',
+    stakeholder: { name: 'Retired Officers Union', type: 'Association' },
+    comment: 'The pension reform is completely unacceptable. It cuts benefits by almost 15% for future retirees without any consultation. This must be rolled back immediately.',
+    submittedAt: new Date('2023-11-06T14:00:00Z'),
+  },
+  {
+    id: 'comment-14',
+    stakeholder: { name: 'Aarav Patel', type: 'Citizen' },
+    comment: 'I don\'t really have a strong opinion on this. The new rules seem fine, I guess. It doesn\'t affect me directly.',
+    submittedAt: new Date('2023-11-07T16:30:00Z'),
+  },
+  {
+    id: 'comment-15',
+    stakeholder: { name: 'Federation of Indian Exporters', type: 'Association' },
+    comment: 'To improve the export credit process, could the government consider a single-window clearance system integrated with the GSTN? This would significantly reduce processing times.',
+    submittedAt: new Date('2023-11-08T11:45:00Z'),
+  },
+  {
+    id: 'comment-16',
+    stakeholder: { name: 'Public Accountability Foundation', type: 'Association' },
+    comment: 'Making beneficial ownership data public is a fantastic move for transparency. It will greatly improve corporate accountability and we are in full support.',
+    submittedAt: new Date('2023-11-09T18:00:00Z'),
+  },
+  {
+    id: 'comment-17',
+    stakeholder: { name: 'Logistics United', type: 'Company' },
+    comment: 'The new documentation protocol is a nightmare. It adds unnecessary complexity and will cause significant delays, hurting our competitiveness. We strongly oppose this.',
+    submittedAt: new Date('2023-11-10T12:00:00Z'),
+  },
+  {
+    id: 'comment-18',
+    stakeholder: { name: 'Sunita Rao', type: 'Citizen' },
+    comment: 'I glanced over the document. It seems reasonable. I don\'t have any particular concerns or strong feelings either way.',
+    submittedAt: new Date('2023-11-11T14:00:00Z'),
+  },
+  {
+    id: 'comment-19',
+    stakeholder: { name: 'MSME Chamber of Commerce', type: 'Association' },
+    comment: 'Regarding the GST integration, we recommend a phased implementation. A pilot program would allow us to iron out any issues before a full-scale rollout, ensuring a smoother transition for small businesses.',
+    submittedAt: new Date('2023-11-12T09:45:00Z'),
+  },
 ];
