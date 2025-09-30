@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { MessageSquareQuote, Search, Sparkles } from 'lucide-react';
+import { MessageSquareQuote, Search } from 'lucide-react';
 import type { ProcessedComment, Sentiment, StakeholderType, StakeholderComment } from '@/app/lib/types';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { SentimentPieChart } from '@/components/sentiment-pie-chart';
 import { WordCloud } from '@/components/word-cloud';
 import { CommentCard } from '@/components/comment-card';
-import { Button } from '@/components/ui/button';
 import { processAllComments } from '@/app/actions';
 import { Skeleton } from './ui/skeleton';
 
@@ -61,7 +60,7 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
       }
     };
     runProcess();
-  }, []);
+  }, [initialComments]);
 
 
   React.useEffect(() => {
@@ -95,7 +94,14 @@ export function SentimentDashboard({ initialComments }: { initialComments: Stake
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 md:px-8 border-b bg-background/80 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-7 w-7 text-primary" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 256 256"
+            className="h-7 w-7 text-primary"
+            fill="currentColor"
+          >
+            <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm41.48,85.19-25.2,40.33a12,12,0,0,1-19.6,2.3l-16-20h-4.35a12,12,0,0,1,0-24h16.48a12,12,0,0,1,9.8,4.7l8.28,10.35,17.48-27.93a12,12,0,1,1,21.92,13.7Z" />
+          </svg>
           <h1 className="text-xl font-bold tracking-tight">Sentiment Insights</h1>
         </div>
       </header>
