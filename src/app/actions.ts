@@ -10,10 +10,10 @@ import type { ProcessedComment, StakeholderComment } from '@/app/lib/types';
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function processComment(comment: StakeholderComment): Promise<ProcessedComment> {
-  const maxRetries = 2;
+  const maxRetries = 3;
   let attempt = 0;
   
-  while (attempt <= maxRetries) {
+  while (attempt < maxRetries) {
     try {
       // Run sequentially to avoid rate limiting on free tier
       const [sentimentResult, summaryResult] = await Promise.all([
@@ -30,7 +30,7 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
     } catch (error) {
       attempt++;
       console.error(`Attempt ${attempt}: Failed to process comment ID ${comment.id}:`, error);
-      if (attempt > maxRetries) {
+      if (attempt >= maxRetries) {
         // If all retries fail, return the original comment with default/error values
         return {
           ...comment,
@@ -40,7 +40,7 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
         };
       }
       // Wait before retrying
-      await delay(3000 * attempt); // Exponential backoff
+      await delay(2000 * attempt); // Basic exponential backoff
     }
   }
   // This should not be reached, but as a fallback:
@@ -53,14 +53,13 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
 }
 
 export async function processAllComments() {
-  // Process all comments in parallel with a delay between each to avoid rate limits
-  const commentPromises = stakeholderComments.map((comment, index) => 
-    new Promise<ProcessedComment>(resolve => 
-      setTimeout(() => resolve(processComment(comment)), index * 2000)
-    )
-  );
-
-  const processedComments = await Promise.all(commentPromises);
+  const processedComments: ProcessedComment[] = [];
+  // Process comments one by one with a delay to avoid rate limits
+  for (const comment of stakeholderComments) {
+    const processed = await processComment(comment);
+    processedComments.push(processed);
+    await delay(1000); // 1-second delay between processing each comment
+  }
 
   const allCommentsText = processedComments
     .map(c => c.comment)
@@ -69,10 +68,24 @@ export async function processAllComments() {
   let keywords: string[] = [];
   if (allCommentsText) {
     try {
-      const keywordsResult = await extractKeywordsFromComments({ comments: allCommentsText });
-      keywords = keywordsResult.keywords;
+      // Retry logic for keyword extraction
+      let keywordsResult;
+      let attempts = 0;
+      while(attempts < 3 && !keywordsResult) {
+        try {
+          keywordsResult = await extractKeywordsFromComments({ comments: allCommentsText });
+          keywords = keywordsResult.keywords;
+        } catch(error) {
+          attempts++;
+          console.error(`Attempt ${attempts} to extract keywords failed:`, error);
+          if (attempts >= 3) {
+            throw error; // Rethrow after final attempt
+          }
+          await delay(2000 * attempts);
+        }
+      }
     } catch (error) {
-      console.error('Failed to extract keywords:', error);
+      console.error('Failed to extract keywords after multiple attempts:', error);
       keywords = []; // Ensure keywords is an empty array on error
     }
   }
