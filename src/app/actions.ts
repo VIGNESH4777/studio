@@ -15,7 +15,6 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
   
   while (attempt < maxRetries) {
     try {
-      // Run sequentially to avoid rate limiting on free tier
       const [sentimentResult, summaryResult] = await Promise.all([
         analyzeCommentSentiment({ comment: comment.comment }),
         summarizeStakeholderComment({ comment: comment.comment })
@@ -53,13 +52,10 @@ async function processComment(comment: StakeholderComment): Promise<ProcessedCom
 }
 
 export async function processAllComments() {
-  const processedComments: ProcessedComment[] = [];
-  // Process comments one by one with a delay to avoid rate limits
-  for (const comment of stakeholderComments) {
-    const processed = await processComment(comment);
-    processedComments.push(processed);
-    await delay(1000); // 1-second delay between processing each comment
-  }
+  // Process all comments in parallel to speed things up
+  const processedComments = await Promise.all(
+    stakeholderComments.map(comment => processComment(comment))
+  );
 
   const allCommentsText = processedComments
     .map(c => c.comment)
